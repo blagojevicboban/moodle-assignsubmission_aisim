@@ -1,5 +1,7 @@
 # AI Simulation Submission (Moodle Assignment Submission Plugin)
 
+**Website:** [AISim on CodeLab Edu](https://codelabedu.com/machine-learning-simulations-moodle) · [playground](https://codelabedu.com/play-aisim) · [free question packs](https://codelabedu.com/packs)
+
 **AI Simulation** (`assignsubmission_aisim`) lets students run and tune interactive AI/ML simulations directly inside a Moodle **Assignment**, and lets teachers inspect and replay each submitted model in the Moodle Grader interface.
 
 ## Requirements
