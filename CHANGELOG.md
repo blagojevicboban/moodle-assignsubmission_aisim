@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (2026-12-27)
+
+- Refactored `editor.js` to delegate to `filter_aisim/registry-lazy` (dynamic per-simulation lazy loading) and added a dynamic localized scenario dropdown (`settings-lazy.js`) in assignment settings.
+- Localized all 13 simulation names in the assignment settings (`sim_cm` through `sim_rnn` in `en`, `sr_lt`, `sr_cr`).
+- Oversized submissions (> 256 KB) now report a clear validation error instead of silently saving an empty submission, and invalid JSON in `Extra simulation JSON` is rejected on form validation.
+- Added PHPUnit tests (`tests/locallib_test.php`) and enabled `phpunit` and `savepoints` in CI.
+- Added `source`, `tracker` and `documentation` metadata in `version.php`, raised maturity to `MATURITY_BETA`, and updated `description.html` with the full 4-plugin family and live demo link.
+- Requires `filter_aisim` `1.0.3` (`2026122700`).
+
 ## 0.1.0 (2026-12-15)
 
 - First release: AI Simulation as an assignment submission type. Students run and tune an interactive AI or machine learning simulation directly in the assignment.

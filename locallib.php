@@ -77,27 +77,55 @@ class assign_submission_aisim extends assign_submission_plugin {
     }
 
     /**
+     * Validate that an optional extra simulation JSON config is either empty or a JSON object.
+     *
+     * @param string $value
+     * @return bool
+     */
+    public static function is_valid_simconfig(string $value): bool {
+        $trimmed = trim($value);
+        if ($trimmed === '') {
+            return true;
+        }
+        $decoded = json_decode($trimmed, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            return false;
+        }
+        return empty($decoded) || !array_is_list($decoded);
+    }
+
+    /**
+     * Localized list of supported AI simulations.
+     *
+     * @return array<string, string>
+     */
+    public static function simtype_options(): array {
+        return [
+            'confusion_matrix' => get_string('sim_cm', 'assignsubmission_aisim'),
+            'gradient_descent' => get_string('sim_gd', 'assignsubmission_aisim'),
+            'regression' => get_string('sim_reg', 'assignsubmission_aisim'),
+            'knn_tree' => get_string('sim_knn', 'assignsubmission_aisim'),
+            'kmeans' => get_string('sim_km', 'assignsubmission_aisim'),
+            'neural_network' => get_string('sim_nn', 'assignsubmission_aisim'),
+            'convolution' => get_string('sim_conv', 'assignsubmission_aisim'),
+            'q_learning' => get_string('sim_ql', 'assignsubmission_aisim'),
+            'data_bias' => get_string('sim_db', 'assignsubmission_aisim'),
+            'logistic' => get_string('sim_log', 'assignsubmission_aisim'),
+            'cross_validation' => get_string('sim_cv', 'assignsubmission_aisim'),
+            'data_prep' => get_string('sim_dp', 'assignsubmission_aisim'),
+            'rnn' => get_string('sim_rnn', 'assignsubmission_aisim'),
+        ];
+    }
+
+    /**
      * Settings for this submission plugin in the assignment form.
      *
      * @param MoodleQuickForm $mform
      * @return void
      */
     public function get_settings(MoodleQuickForm $mform) {
-        $simtypes = [
-            'confusion_matrix' => 'Confusion Matrix',
-            'gradient_descent' => 'Gradient Descent',
-            'regression' => 'Regression',
-            'knn_tree' => 'k-NN & Decision Tree',
-            'kmeans' => 'k-Means',
-            'neural_network' => 'Neural Network',
-            'convolution' => 'Convolution',
-            'q_learning' => 'Q-Learning',
-            'data_bias' => 'Data Bias',
-            'logistic' => 'Logistic Regression',
-            'cross_validation' => 'Cross-Validation',
-            'data_prep' => 'Data Preparation',
-            'rnn' => 'Recurrent Neural Network',
-        ];
+        global $PAGE;
+        $simtypes = self::simtype_options();
         $mform->addElement('select', 'assignsubmission_aisim_simtype', get_string('simtype', 'assignsubmission_aisim'), $simtypes);
         $mform->addHelpButton('assignsubmission_aisim_simtype', 'simtype', 'assignsubmission_aisim');
         $mform->setDefault('assignsubmission_aisim_simtype', (string) ($this->get_config('simtype') ?: 'confusion_matrix'));
@@ -123,7 +151,15 @@ class assign_submission_aisim extends assign_submission_plugin {
         $mform->setType('assignsubmission_aisim_simconfig', PARAM_RAW);
         $mform->addHelpButton('assignsubmission_aisim_simconfig', 'simconfig', 'assignsubmission_aisim');
         $mform->setDefault('assignsubmission_aisim_simconfig', (string) $this->get_config('simconfig'));
+        $mform->addRule(
+            'assignsubmission_aisim_simconfig',
+            get_string('error_invalidjson', 'assignsubmission_aisim'),
+            'callback',
+            [self::class, 'is_valid_simconfig'],
+            'server'
+        );
         $mform->hideIf('assignsubmission_aisim_simconfig', 'assignsubmission_aisim_enabled', 'notchecked');
+        $PAGE->requires->js_call_amd('assignsubmission_aisim/settings-lazy', 'init');
     }
 
     /**
@@ -188,6 +224,10 @@ class assign_submission_aisim extends assign_submission_plugin {
     public function save(stdClass $submission, stdClass $data) {
         global $DB;
         $raw = (string) ($data->{self::FIELD} ?? '');
+        if (strlen(trim($raw)) > self::MAX_BYTES) {
+            $this->set_error(get_string('error_toolarge', 'assignsubmission_aisim', (int) (self::MAX_BYTES / 1024)));
+            return false;
+        }
         [$payload, $count] = $this->parse_payload($raw);
         $existing = $this->get_record((int) $submission->id);
         if ($existing) {

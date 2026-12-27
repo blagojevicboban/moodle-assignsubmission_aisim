@@ -7,3 +7,7 @@
 .gitattributes export-ignore
 .vscode export-ignore
 docs export-ignore
+lang/sr_lt export-ignore
+lang/sr_cr export-ignore
+lang/sk export-ignore
+lang/pt export-ignore
