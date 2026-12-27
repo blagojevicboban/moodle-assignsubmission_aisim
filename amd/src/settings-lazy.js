@@ -104,7 +104,12 @@ export const init = async() => {
     ]);
     const picker = document.createElement('select');
     picker.className = 'form-select custom-select';
-    picker.setAttribute('aria-label', scenarioInput.getAttribute('aria-label') || simSelect.value);
+    // The label of the form field now belongs to the visible list.
+    picker.id = `${scenarioInput.id}_picker`;
+    const label = document.querySelector(`label[for="${scenarioInput.id}"]`);
+    if (label) {
+        label.setAttribute('for', picker.id);
+    }
     scenarioInput.type = 'hidden';
     scenarioInput.insertAdjacentElement('afterend', picker);
 

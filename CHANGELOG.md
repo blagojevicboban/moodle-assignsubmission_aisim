@@ -7,7 +7,7 @@
 - Oversized submissions (> 256 KB) now report a clear validation error instead of silently saving an empty submission, and invalid JSON in `Extra simulation JSON` is rejected on form validation.
 - Added PHPUnit tests (`tests/locallib_test.php`) and enabled `phpunit` and `savepoints` in CI.
 - Added `source`, `tracker` and `documentation` metadata in `version.php`, raised maturity to `MATURITY_BETA`, and updated `description.html` with the full 4-plugin family and live demo link.
-- Requires `filter_aisim` `1.0.3` (`2026122700`).
+- Requires `filter_aisim` `1.1.0` (`2026122701`).
 
 ## 0.1.0 (2026-12-15)
 
