@@ -26,6 +26,14 @@
 import Notification from 'core/notification';
 
 /**
+ * Read the settings that PHP left on the element: js_call_amd is only for short arguments.
+ *
+ * @param {HTMLElement} host
+ * @returns {Object}
+ */
+const readSettings = (host) => JSON.parse(host.dataset.settings || '{}');
+
+/**
  * Resolve the simulation type key from saved state or teacher config.
  *
  * @param {Object|null} saved
@@ -47,14 +55,14 @@ const resolveSimType = (saved, config) => {
  *
  * @param {string} hostId
  * @param {string} fieldName
- * @param {Object} config
  */
-export const initEditor = (hostId, fieldName, config = {}) => {
+export const initEditor = (hostId, fieldName) => {
     const host = document.getElementById(hostId);
     const input = document.querySelector(`input[name="${fieldName}"]`);
     if (!host || !input) {
         return;
     }
+    const config = readSettings(host);
     import('filter_aisim/registry-lazy')
         .then(({mountSimulation, safeParse}) => {
             const saved = safeParse(input.value);
@@ -76,18 +84,17 @@ export const initEditor = (hostId, fieldName, config = {}) => {
 /**
  * Mount the read-only AI Simulation viewer for grading and review.
  *
- * @param {string} hostId
- * @param {string} payload
- * @param {Object} config
+ * @param {string} hostId element with data-payload and data-settings
  */
-export const initViewer = (hostId, payload, config = {}) => {
+export const initViewer = (hostId) => {
     const host = document.getElementById(hostId);
     if (!host) {
         return;
     }
+    const config = readSettings(host);
     import('filter_aisim/registry-lazy')
         .then(({mountSimulation, safeParse}) => {
-            const saved = safeParse(payload);
+            const saved = safeParse(host.dataset.payload);
             if (!saved) {
                 return null;
             }

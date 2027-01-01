@@ -199,18 +199,16 @@ class assign_submission_aisim extends assign_submission_plugin {
             'static',
             'assignsubmission_aisim_host',
             get_string('submissionlabel', 'assignsubmission_aisim'),
-            html_writer::div('', 'assignsubmission_aisim_container', ['id' => $hostid])
+            html_writer::div('', 'assignsubmission_aisim_container', [
+                'id' => $hostid,
+                'data-settings' => json_encode([
+                    'simtype' => (string) ($this->get_config('simtype') ?: 'confusion_matrix'),
+                    'scenario' => (string) $this->get_config('scenario'),
+                    'simconfig' => (string) $this->get_config('simconfig'),
+                ]),
+            ])
         );
-        $args = [
-            $hostid,
-            self::FIELD,
-            [
-                'simtype' => (string) ($this->get_config('simtype') ?: 'confusion_matrix'),
-                'scenario' => (string) $this->get_config('scenario'),
-                'simconfig' => (string) $this->get_config('simconfig'),
-            ],
-        ];
-        $PAGE->requires->js_call_amd('assignsubmission_aisim/editor', 'initEditor', $args);
+        $PAGE->requires->js_call_amd('assignsubmission_aisim/editor', 'initEditor', [$hostid, self::FIELD]);
         return true;
     }
 
@@ -273,17 +271,16 @@ class assign_submission_aisim extends assign_submission_plugin {
             return '';
         }
         $hostid = 'assignsubmission_aisim_view_' . (int) $submission->id;
-        $args = [
-            $hostid,
-            (string) $rec->payload,
-            [
-                'simtype' => (string) ($this->get_config('simtype') ?: 'confusion_matrix'),
-                'scenario' => (string) $this->get_config('scenario'),
-                'simconfig' => (string) $this->get_config('simconfig'),
-            ],
-        ];
-        $PAGE->requires->js_call_amd('assignsubmission_aisim/editor', 'initViewer', $args);
-        return html_writer::div('', 'assignsubmission_aisim_container', ['id' => $hostid]);
+        $PAGE->requires->js_call_amd('assignsubmission_aisim/editor', 'initViewer', [$hostid]);
+        return html_writer::div('', 'assignsubmission_aisim_container', [
+                'id' => $hostid,
+                'data-payload' => (string) $rec->payload,
+                'data-settings' => json_encode([
+                    'simtype' => (string) ($this->get_config('simtype') ?: 'confusion_matrix'),
+                    'scenario' => (string) $this->get_config('scenario'),
+                    'simconfig' => (string) $this->get_config('simconfig'),
+                ]),
+            ]);
     }
 
     /**

@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'assignsubmission_aisim';
-$plugin->version   = 2026122700;
+$plugin->version   = 2027010100;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = '0.2.0';
+$plugin->release   = '0.2.1';
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-assignsubmission_aisim';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-assignsubmission_aisim/issues';
 $plugin->documentation = 'https://github.com/blagojevicboban/moodle-filter_aisim/blob/master/docs/PRIRUCNIK_ZA_NASTAVNIKE.md';
